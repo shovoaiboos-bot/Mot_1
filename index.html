@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <!-- দুই আঙুলে জুম করা বন্ধ করার জন্য user-scalable=no এবং maximum-scale=1.0 দেওয়া হয়েছে -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MOT - অ্যাপস</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* পুরো স্ক্রিনের চারপাশ জুড়ে একদম ফিক্সড চিকন নীল বর্ডার */
+        body {
+            background-color: #ffffff;
+            margin: 0;
+            padding: 8px; /* স্ক্রিনের একদম কিনারার কাছাকাছি চিকন বর্ডার রাখার জন্য */
+            box-sizing: border-box;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .app-frame {
+            border: 1px solid #3b82f6; /* একদম চিকন নীল বর্ডার */
+            border-radius: 12px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 16px;
+            background-color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- পুরো মোবাইল স্ক্রিন জুড়ে বর্ডার ফ্রেম -->
+    <div class="app-frame">
+        
+        <!-- ওপরের অংশ (Header & MOT Title) -->
+        <div>
+            <div class="text-center py-3 border-b border-blue-200 mb-4">
+                <h1 class="text-3xl font-bold tracking-wider text-blue-600">MOT</h1>
+            </div>
+
+            <!-- মেইন লিংক তালিকা -->
+            <div id="link-container" class="space-y-3">
+                <!-- ফায়ারবেস থেকে ডাটা এখানে আসবে -->
+                <p class="text-center text-gray-400 py-4">লোড হচ্ছে...</p>
+            </div>
+        </div>
+
+        <!-- তলার অংশ (Footer) -->
+        <div class="text-center py-2 border-t border-blue-100 mt-4">
+            <p class="text-xs text-blue-500 font-medium">MOT Official App</p>
+        </div>
+
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyDJONACy8SLz9yZkx42_E7tK5UuR6wn_e8",
+          authDomain: "shovo-73cfe.firebaseapp.com",
+          databaseURL: "https://shovo-73cfe-default-rtdb.firebaseio.com",
+          projectId: "shovo-73cfe",
+          storageBucket: "shovo-73cfe.firebasestorage.app",
+          messagingSenderId: "49447211504",
+          appId: "1:49447211504:web:4889a085981bc856be4d35",
+          measurementId: "G-4870HE79K2"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        const linkContainer = document.getElementById("link-container");
+        const linksRef = ref(db, 'links/');
+
+        onValue(linksRef, (snapshot) => {
+            linkContainer.innerHTML = ""; 
+            const data = snapshot.val();
+            
+            if (data) {
+                Object.keys(data).forEach((key) => {
+                    const item = data[key];
+                    
+                    const card = document.createElement("div");
+                    // গেমের বক্সের চারপাশের চিকন নীল বর্ডার
+                    card.className = "bg-white border border-blue-400 p-3 rounded-lg flex items-center justify-between";
+                    
+                    card.innerHTML = `
+                        <div class="font-bold text-gray-800 pl-1">
+                            ${item.gameName}
+                        </div>
+                        <a href="${item.refLink}" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-1.5 rounded text-sm shadow">
+                            ওপেন করুন
+                        </a>
+                    `;
+                    
+                    linkContainer.appendChild(card);
+                });
+            } else {
+                linkContainer.innerHTML = `<p class="text-center text-gray-400 py-6">কোনো লিংক পাওয়া যায়নি!</p>`;
+            }
+        });
+    </script>
+</body>
+</html>
