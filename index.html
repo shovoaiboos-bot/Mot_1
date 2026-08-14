@@ -2,59 +2,62 @@
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
-    <!-- দুই আঙুলে জুম করা বন্ধ করার জন্য user-scalable=no এবং maximum-scale=1.0 দেওয়া হয়েছে -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>MOT - অ্যাপস</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* পুরো স্ক্রিনের চারপাশ জুড়ে একদম ফিক্সড চিকন নীল বর্ডার */
-        body {
-            background-color: #ffffff;
-            margin: 0;
-            padding: 8px; /* স্ক্রিনের একদম কিনারার কাছাকাছি চিকন বর্ডার রাখার জন্য */
-            box-sizing: border-box;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
+        body { 
+            background-color: #ffffff; 
+            margin: 0; 
+            padding: 15px; 
+            font-family: sans-serif;
         }
-        .app-frame {
-            border: 1px solid #3b82f6; /* একদম চিকন নীল বর্ডার */
-            border-radius: 12px;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 16px;
-            background-color: #ffffff;
+
+        /* প্রতিটি কার্ডের জন্য RGB বর্ডার */
+        .rgb-card {
+            position: relative;
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 2px; /* বর্ডারের মোটা ভাব */
+            margin-bottom: 16px;
+            background: linear-gradient(45deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000);
+            background-size: 400%;
+            animation: animate 10s linear infinite;
         }
+
+        @keyframes animate {
+            0% { background-position: 0 0; }
+            100% { background-position: 400% 0; }
+        }
+
+        /* কার্ডের ভিতরের অংশ */
+        .card-inner {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .game-thumb { 
+            width: 55px; height: 55px; border-radius: 15px; 
+            object-fit: cover; background: #f1f5f9;
+        }
+
+        /* বাটন ডিজাইন */
+        .btn-copy { background: #f1f5f9; color: #475569; font-weight: bold; padding: 8px 16px; border-radius: 12px; font-size: 11px; }
+        .btn-open { background: #000000; color: #ffffff; font-weight: bold; padding: 8px 16px; border-radius: 12px; font-size: 11px; }
     </style>
 </head>
 <body>
 
-    <!-- পুরো মোবাইল স্ক্রিন জুড়ে বর্ডার ফ্রেম -->
-    <div class="app-frame">
-        
-        <!-- ওপরের অংশ (Header & MOT Title) -->
-        <div>
-            <div class="text-center py-3 border-b border-blue-200 mb-4">
-                <h1 class="text-3xl font-bold tracking-wider text-blue-600">MOT</h1>
-            </div>
-
-            <!-- মেইন লিংক তালিকা -->
-            <div id="link-container" class="space-y-3">
-                <!-- ফায়ারবেস থেকে ডাটা এখানে আসবে -->
-                <p class="text-center text-gray-400 py-4">লোড হচ্ছে...</p>
-            </div>
-        </div>
-
-        <!-- তলার অংশ (Footer) -->
-        <div class="text-center py-2 border-t border-blue-100 mt-4">
-            <p class="text-xs text-blue-500 font-medium">MOT Official App</p>
-        </div>
-
+    <h1 class="text-3xl font-black text-center text-gray-800 my-6 tracking-tighter">MOT</h1>
+    
+    <div id="link-container">
+        <!-- ডাটা এখানে আসবে -->
     </div>
 
-    <!-- Firebase SDKs -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
@@ -72,37 +75,42 @@
 
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
-
-        const linkContainer = document.getElementById("link-container");
         const linksRef = ref(db, 'links/');
 
         onValue(linksRef, (snapshot) => {
-            linkContainer.innerHTML = ""; 
+            const container = document.getElementById("link-container");
+            container.innerHTML = ""; 
             const data = snapshot.val();
             
             if (data) {
                 Object.keys(data).forEach((key) => {
                     const item = data[key];
+                    const domain = new URL(item.refLink).hostname;
+                    const iconUrl = `https://www.google.com/s2/favicons?domain=${domain}&sz=128`;
                     
                     const card = document.createElement("div");
-                    // গেমের বক্সের চারপাশের চিকন নীল বর্ডার
-                    card.className = "bg-white border border-blue-400 p-3 rounded-lg flex items-center justify-between";
+                    card.className = "rgb-card"; // এখানে RGB বর্ডার অ্যাপ্লাই হচ্ছে
                     
                     card.innerHTML = `
-                        <div class="font-bold text-gray-800 pl-1">
-                            ${item.gameName}
+                        <div class="card-inner">
+                            <img src="${iconUrl}" class="game-thumb" onerror="this.src='https://cdn-icons-png.flaticon.com/128/3163/3163508.png'">
+                            <div class="flex-1 font-bold text-gray-800 text-sm">${item.gameName}</div>
+                            <div class="flex gap-2">
+                                <button onclick="copyLink('${item.refLink}', this)" class="btn-copy">COPY</button>
+                                <a href="${item.refLink}" target="_blank" class="btn-open">OPEN</a>
+                            </div>
                         </div>
-                        <a href="${item.refLink}" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-1.5 rounded text-sm shadow">
-                            ওপেন করুন
-                        </a>
                     `;
-                    
-                    linkContainer.appendChild(card);
+                    container.appendChild(card);
                 });
-            } else {
-                linkContainer.innerHTML = `<p class="text-center text-gray-400 py-6">কোনো লিংক পাওয়া যায়নি!</p>`;
             }
         });
+
+        window.copyLink = (link, btn) => {
+            navigator.clipboard.writeText(link);
+            btn.innerText = "✓";
+            setTimeout(() => btn.innerText = "COPY", 2000);
+        };
     </script>
 </body>
 </html>
